@@ -1,0 +1,55 @@
+services:
+  postgres-catalogo:
+    image: 'postgres:latest'
+    container_name: catalogo-db
+    environment:
+      - 'POSTGRES_DB=catalogo_db'
+      - 'POSTGRES_PASSWORD=postgres'
+      - 'POSTGRES_USER=postgres'
+    ports:
+      - '5433:5432'
+    volumes:
+      - catalogo_data:/var/lib/postgresql
+
+  postgres-carrinho:
+    image: 'postgres:latest'
+    container_name: carrinho-db
+    environment:
+      - 'POSTGRES_DB=carrinho_db'
+      - 'POSTGRES_PASSWORD=postgres'
+      - 'POSTGRES_USER=postgres'
+    ports:
+      - '5434:5432'
+    volumes:
+      - carrinho_data:/var/lib/postgresql
+
+  catalogo-service:
+    build: ./catalogo-service
+    container_name: catalogo-api
+    environment:
+      - 'SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-catalogo:5432/catalogo_db'
+      - 'SPRING_DATASOURCE_USERNAME=postgres'
+      - 'SPRING_DATASOURCE_PASSWORD=postgres'
+    ports:
+      - '8082:8082'
+    depends_on:
+      - postgres-catalogo
+
+  carrinho-service:
+    build: ./carrinho-service
+    container_name: carrinho-api
+    environment:
+      - 'SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-carrinho:5432/carrinho_db'
+      - 'SPRING_DATASOURCE_USERNAME=postgres'
+      - 'SPRING_DATASOURCE_PASSWORD=postgres'
+      - 'CATALOGO_BASE_URL=http://catalogo-service:8082'
+
+    ports:
+      - '8081:8081'
+    depends_on:
+      - postgres-carrinho
+      - catalogo-service
+
+volumes:
+  catalogo_data:
+  carrinho_data:
