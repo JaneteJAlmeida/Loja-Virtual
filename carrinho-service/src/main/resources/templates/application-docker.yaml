@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres-carrinho:5432/carrinho_db
+
+catalogo:
+  base-url: http://catalogo-service:8081
